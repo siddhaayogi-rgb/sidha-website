@@ -82,7 +82,8 @@ app.get("/api/site", (req, res) => {
   res.json({
     settings: d.settings,
     products: d.products.filter(x => x.active),
-    articles: d.articles.filter(x => x.active)
+    articles: d.articles.filter(x => x.active),
+    galleries: d.galleries || { journal: [], films: [] }
   });
 });
 app.post("/api/contact", (req, res) => {
