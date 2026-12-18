@@ -48,9 +48,14 @@ const starter = {
 function readData() {
   try {
     const data = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
-    if (!data.galleries) data.galleries = { journal: structuredClone(defaultJournalPhotos), films: [] };
+    if (!data.galleries) data.galleries = { journal: structuredClone(defaultJournalPhotos), films: [], defaultsSeeded: true };
     if (!Array.isArray(data.galleries.journal)) data.galleries.journal = structuredClone(defaultJournalPhotos);
     if (!Array.isArray(data.galleries.films)) data.galleries.films = [];
+    if (!data.galleries.journal.length && !data.galleries.defaultsSeeded) {
+      data.galleries.journal = structuredClone(defaultJournalPhotos);
+      data.galleries.defaultsSeeded = true;
+      writeData(data);
+    }
     return data;
   } catch { return structuredClone(starter); }
 }
@@ -124,7 +129,7 @@ app.put("/api/admin/data", requireAdmin, (req, res) => {
     products: body.products.slice(0,100),
     articles: body.articles.slice(0,100),
     messages: body.messages.slice(-500),
-    galleries: { journal: Array.isArray(body.galleries?.journal) ? body.galleries.journal.slice(0,500) : [], films: Array.isArray(body.galleries?.films) ? body.galleries.films.slice(0,500) : [] }
+    galleries: { journal: Array.isArray(body.galleries?.journal) ? body.galleries.journal.slice(0,500) : [], films: Array.isArray(body.galleries?.films) ? body.galleries.films.slice(0,500) : [], defaultsSeeded: true }
   });
   res.json({ ok: true });
 });
