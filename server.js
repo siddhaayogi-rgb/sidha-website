@@ -4,11 +4,15 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
+const multer = require("multer");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = path.join(__dirname, "data");
 const DATA_FILE = path.join(DATA_DIR, "site-data.json");
+const UPLOAD_DIR = process.env.MEDIA_DIR || path.join(__dirname, "uploads");
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 if (!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.length < 14 ||
     !process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
@@ -32,7 +36,8 @@ const starter = {
   articles: [
     { id: "a1", title: "Small rituals, meaningful change", category: "Mindful living", excerpt: "Explore how thoughtful everyday habits can help create a more balanced routine.", active: true }
   ],
-  messages: []
+  messages: [],
+  galleries: { journal: [], films: [] }
 };
 
 function readData() {
@@ -87,7 +92,10 @@ app.post("/api/admin/login", loginLimiter, (req, res) => {
 });
 app.post("/api/admin/logout", (req, res) => req.session.destroy(() => res.json({ ok: true })));
 app.get("/api/admin/me", (req, res) => res.json({ authenticated: !!(req.session && req.session.isAdmin) }));
-app.get("/api/admin/data", requireAdmin, (req, res) => res.json(readData()));
+app.get("/api/admin/data", requireAdmin, (req, res) => { const d = readData(); res.json({ ...d, galleries: d.galleries || { journal: [], films: [] } }); });
+const allowedMedia = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "video/mp4", "video/webm", "video/quicktime"]);
+const mediaUpload = multer({ storage: multer.diskStorage({ destination: (_req, _file, cb) => cb(null, UPLOAD_DIR), filename: (_req, file, cb) => cb(null, crypto.randomUUID() + path.extname(file.originalname).toLowerCase()) }), limits: { fileSize: 200 * 1024 * 1024 }, fileFilter: (_req, file, cb) => cb(null, allowedMedia.has(file.mimetype)) });
+app.post("/api/admin/upload", requireAdmin, (req, res) => { mediaUpload.single("media")(req, res, err => { if (err) return res.status(400).json({ error: err.code === "LIMIT_FILE_SIZE" ? "File is larger than 200 MB." : "Choose a supported image or video." }); if (!req.file) return res.status(400).json({ error: "Choose a supported image or video." }); res.json({ url: "/uploads/" + req.file.filename, type: req.file.mimetype.startsWith("video/") ? "video" : "image" }); }); });
 app.put("/api/admin/data", requireAdmin, (req, res) => {
   const body = req.body || {};
   if (!body.settings || !Array.isArray(body.products) || !Array.isArray(body.articles) || !Array.isArray(body.messages)) {
@@ -104,11 +112,13 @@ app.put("/api/admin/data", requireAdmin, (req, res) => {
     },
     products: body.products.slice(0,100),
     articles: body.articles.slice(0,100),
-    messages: body.messages.slice(-500)
+    messages: body.messages.slice(-500),
+    galleries: { journal: Array.isArray(body.galleries?.journal) ? body.galleries.journal.slice(0,500) : [], films: Array.isArray(body.galleries?.films) ? body.galleries.films.slice(0,500) : [] }
   });
   res.json({ ok: true });
 });
 
+app.use("/uploads", express.static(UPLOAD_DIR, { fallthrough: false, maxAge: "7d" }));
 app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
 app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "public", "admin.html")));
 app.get("*", (req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
