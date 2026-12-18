@@ -20,6 +20,11 @@ if (!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.length < 14 ||
   process.exit(1);
 }
 
+const defaultJournalPhotos = [
+  { id: "journal-hero", url: "/Hero.jpeg", type: "image", title: "The Siddha Journal", caption: "", active: true },
+  { id: "journal-shared-photo", url: "/WhatsApp%20Image%202026-12-17%20at%2011.07.27.jpeg", type: "image", title: "A Moment from The Siddha", caption: "", active: true }
+];
+
 const starter = {
   settings: {
     brand: "The Siddha",
@@ -37,12 +42,17 @@ const starter = {
     { id: "a1", title: "Small rituals, meaningful change", category: "Mindful living", excerpt: "Explore how thoughtful everyday habits can help create a more balanced routine.", active: true }
   ],
   messages: [],
-  galleries: { journal: [], films: [] }
+  galleries: { journal: defaultJournalPhotos, films: [] }
 };
 
 function readData() {
-  try { return JSON.parse(fs.readFileSync(DATA_FILE, "utf8")); }
-  catch { return structuredClone(starter); }
+  try {
+    const data = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+    if (!data.galleries) data.galleries = { journal: structuredClone(defaultJournalPhotos), films: [] };
+    if (!Array.isArray(data.galleries.journal)) data.galleries.journal = structuredClone(defaultJournalPhotos);
+    if (!Array.isArray(data.galleries.films)) data.galleries.films = [];
+    return data;
+  } catch { return structuredClone(starter); }
 }
 function writeData(data) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
