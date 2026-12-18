@@ -22,7 +22,10 @@ if (!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.length < 14 ||
 
 const defaultJournalPhotos = [
   { id: "journal-hero", url: "/Hero.jpeg", type: "image", title: "The Siddha Journal", caption: "", active: true },
-  { id: "journal-shared-photo", url: "/WhatsApp%20Image%202026-12-17%20at%2011.07.27.jpeg", type: "image", title: "A Moment from The Siddha", caption: "", active: true }
+  { id: "journal-shared-photo", url: "/WhatsApp%20Image%202026-12-17%20at%2011.07.27.jpeg", type: "image", title: "A Moment from The Siddha", caption: "", active: true },
+  { id: "journal-img-0358", url: "/IMG_0358.JPG", type: "image", title: "The Siddha Journal", caption: "", active: true },
+  { id: "journal-img-0566", url: "/IMG_0566.JPG", type: "image", title: "A Moment from The Siddha", caption: "", active: true },
+  { id: "journal-img-0563", url: "/IMG_0563.JPG", type: "image", title: "The Siddha Journal", caption: "", active: true }
 ];
 
 const starter = {
@@ -42,18 +45,19 @@ const starter = {
     { id: "a1", title: "Small rituals, meaningful change", category: "Mindful living", excerpt: "Explore how thoughtful everyday habits can help create a more balanced routine.", active: true }
   ],
   messages: [],
-  galleries: { journal: defaultJournalPhotos, films: [] }
+  galleries: { journal: defaultJournalPhotos, films: [], repositoryDefaultsVersion: 2 }
 };
 
 function readData() {
   try {
     const data = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
-    if (!data.galleries) data.galleries = { journal: structuredClone(defaultJournalPhotos), films: [], defaultsSeeded: true };
-    if (!Array.isArray(data.galleries.journal)) data.galleries.journal = structuredClone(defaultJournalPhotos);
+    if (!data.galleries) data.galleries = { journal: [], films: [], repositoryDefaultsVersion: 0 };
+    if (!Array.isArray(data.galleries.journal)) data.galleries.journal = [];
     if (!Array.isArray(data.galleries.films)) data.galleries.films = [];
-    if (!data.galleries.journal.length && !data.galleries.defaultsSeeded) {
-      data.galleries.journal = structuredClone(defaultJournalPhotos);
-      data.galleries.defaultsSeeded = true;
+    if ((data.galleries.repositoryDefaultsVersion || 0) < 2) {
+      const existing = new Set(data.galleries.journal.map(item => item.id));
+      data.galleries.journal.push(...structuredClone(defaultJournalPhotos).filter(item => !existing.has(item.id)));
+      data.galleries.repositoryDefaultsVersion = 2;
       writeData(data);
     }
     return data;
@@ -129,7 +133,7 @@ app.put("/api/admin/data", requireAdmin, (req, res) => {
     products: body.products.slice(0,100),
     articles: body.articles.slice(0,100),
     messages: body.messages.slice(-500),
-    galleries: { journal: Array.isArray(body.galleries?.journal) ? body.galleries.journal.slice(0,500) : [], films: Array.isArray(body.galleries?.films) ? body.galleries.films.slice(0,500) : [], defaultsSeeded: true }
+    galleries: { journal: Array.isArray(body.galleries?.journal) ? body.galleries.journal.slice(0,500) : [], films: Array.isArray(body.galleries?.films) ? body.galleries.films.slice(0,500) : [], repositoryDefaultsVersion: 2 }
   });
   res.json({ ok: true });
 });
