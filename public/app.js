@@ -41,3 +41,20 @@ $("#contact-form").addEventListener("submit",async e=>{
   try{const r=await fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)))});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not send.");status.textContent=d.message;e.currentTarget.reset();}
   catch(err){status.textContent=err.message||"Please try again.";}finally{button.disabled=false;}
 });
+
+// Private Spiritual Life Alignment inquiry: saved to the site's private admin message inbox.
+const privateInquiryForm = document.querySelector("#private-inquiry-form");
+if (privateInquiryForm) privateInquiryForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  const status = document.querySelector("#private-inquiry-status");
+  const button = privateInquiryForm.querySelector("button");
+  const values = Object.fromEntries(new FormData(privateInquiryForm));
+  button.disabled = true; status.textContent = "Sending your private inquiry…";
+  const message = "PRIVATE SPIRITUAL LIFE ALIGNMENT INQUIRY\\nArea of guidance: " + values.topic + "\\n\\nPersonal inquiry: " + values.message;
+  try {
+    const r = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: values.name, email: values.email, country: values.country, message }) });
+    const d = await r.json(); if (!r.ok) throw new Error(d.error || "Could not send your inquiry.");
+    status.textContent = "Thank you. Your inquiry has been received privately by The Siddha. The founder will review it and get back to you."; privateInquiryForm.reset();
+  } catch (err) { status.textContent = err.message || "Please try again."; }
+  finally { button.disabled = false; }
+});
