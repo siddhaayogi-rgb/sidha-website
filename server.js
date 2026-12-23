@@ -25,7 +25,8 @@ const defaultJournalPhotos = [
   { id: "journal-shared-photo", url: "/WhatsApp%20Image%202026-12-17%20at%2011.07.27.jpeg", type: "image", title: "A Moment from The Siddha", caption: "", active: true },
   { id: "journal-img-0358", url: "/IMG_0358.JPG", type: "image", title: "The Siddha Journal", caption: "", active: true },
   { id: "journal-img-0566", url: "/IMG_0566.JPG", type: "image", title: "A Moment from The Siddha", caption: "", active: true },
-  { id: "journal-img-0563", url: "/IMG_0563.JPG", type: "image", title: "The Siddha Journal", caption: "", active: true }
+  { id: "journal-img-0563", url: "/IMG_0563.JPG", type: "image", title: "The Siddha Journal", caption: "", active: true },
+  { id: "journal-img-0072", url: "/IMG_0072.JPG", type: "image", title: "A Moment from The Siddha", caption: "", active: true }
 ];
 
 const starter = {
@@ -45,7 +46,7 @@ const starter = {
     { id: "a1", title: "Small rituals, meaningful change", category: "Mindful living", excerpt: "Explore how thoughtful everyday habits can help create a more balanced routine.", active: true }
   ],
   messages: [],
-  galleries: { journal: defaultJournalPhotos, films: [], repositoryDefaultsVersion: 2 }
+  galleries: { journal: defaultJournalPhotos, films: [], repositoryDefaultsVersion: 3 }
 };
 
 function readData() {
@@ -54,7 +55,7 @@ function readData() {
     if (!data.galleries) data.galleries = { journal: [], films: [], repositoryDefaultsVersion: 0 };
     if (!Array.isArray(data.galleries.journal)) data.galleries.journal = [];
     if (!Array.isArray(data.galleries.films)) data.galleries.films = [];
-    if ((data.galleries.repositoryDefaultsVersion || 0) < 2) {
+    if ((data.galleries.repositoryDefaultsVersion || 0) < 3) {
       const existing = new Set(data.galleries.journal.map(item => item.id));
       data.galleries.journal.push(...structuredClone(defaultJournalPhotos).filter(item => !existing.has(item.id)));
       data.galleries.repositoryDefaultsVersion = 2;
@@ -133,7 +134,7 @@ app.put("/api/admin/data", requireAdmin, (req, res) => {
     products: body.products.slice(0,100),
     articles: body.articles.slice(0,100),
     messages: body.messages.slice(-500),
-    galleries: { journal: Array.isArray(body.galleries?.journal) ? body.galleries.journal.slice(0,500) : [], films: Array.isArray(body.galleries?.films) ? body.galleries.films.slice(0,500) : [], repositoryDefaultsVersion: 2 }
+    galleries: { journal: Array.isArray(body.galleries?.journal) ? body.galleries.journal.slice(0,500) : [], films: Array.isArray(body.galleries?.films) ? body.galleries.films.slice(0,500) : [], repositoryDefaultsVersion: 3 }
   });
   res.json({ ok: true });
 });
