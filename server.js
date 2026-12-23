@@ -42,7 +42,7 @@ const starter = {
     { id: "p3", name: "The Siddha Journal", category: "Guides", description: "Ideas and practical inspiration for living well.", price: "Free", active: true }
   ],
   articles: [
-    { id: "a1", title: "Real Experiences & Transformation Journeys", category: "Real Experiences", excerpt: "Here we will share real experiences from Shailendra Siddha’s own sadhana journey. We will also bring you the genuine experiences of clients who have visited us and worked with us. With each client’s clear permission, we will share the changes they personally experienced after their one-to-one sessions, along with their honest feedback. This space will also feature student feedback, learning journeys and reflections from their practice. Every story will be based on real experiences, shared respectfully and without exaggeration. Over time, we will add more details about each journey and the experiences people choose to share. These are personal stories of practice, learning and transformation.", active: true }
+    { id: "a1", title: "Small rituals, meaningful change", category: "Mindful living", excerpt: "Explore how thoughtful everyday habits can help create a more balanced routine.", active: true }
   ],
   messages: [],
   galleries: { journal: defaultJournalPhotos, films: [], repositoryDefaultsVersion: 2 }
